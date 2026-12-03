@@ -1,0 +1,851 @@
+{
+  "model_comparison": [
+    {
+      "model": "ridge",
+      "mae_mw": 68.9,
+      "rmse_mw": 91.1,
+      "mape_pct": 3.09,
+      "wape_pct": 3.06
+    },
+    {
+      "model": "ensemble_mean",
+      "mae_mw": 126.1,
+      "rmse_mw": 152.6,
+      "mape_pct": 5.44,
+      "wape_pct": 5.6
+    },
+    {
+      "model": "lightgbm",
+      "mae_mw": 135.1,
+      "rmse_mw": 164.3,
+      "mape_pct": 5.82,
+      "wape_pct": 6.0
+    },
+    {
+      "model": "extra_trees",
+      "mae_mw": 161.8,
+      "rmse_mw": 194.3,
+      "mape_pct": 6.95,
+      "wape_pct": 7.19
+    },
+    {
+      "model": "catboost",
+      "mae_mw": 162.0,
+      "rmse_mw": 195.5,
+      "mape_pct": 6.95,
+      "wape_pct": 7.2
+    }
+  ],
+  "recent_predictions": [
+    {
+      "date": "2026-08-12",
+      "actual_peak_mw": 2492.0,
+      "pred_ridge": 2402.4,
+      "pred_extra_trees": 2202.5,
+      "pred_lightgbm": 2249.3,
+      "pred_catboost": 2160.6,
+      "pred_ensemble": 2253.7
+    },
+    {
+      "date": "2026-08-13",
+      "actual_peak_mw": 2395.0,
+      "pred_ridge": 2381.6,
+      "pred_extra_trees": 2124.1,
+      "pred_lightgbm": 2165.7,
+      "pred_catboost": 2116.2,
+      "pred_ensemble": 2196.9
+    },
+    {
+      "date": "2026-08-14",
+      "actual_peak_mw": 2400.0,
+      "pred_ridge": 2345.9,
+      "pred_extra_trees": 2089.1,
+      "pred_lightgbm": 2159.2,
+      "pred_catboost": 2056.1,
+      "pred_ensemble": 2162.6
+    },
+    {
+      "date": "2026-08-15",
+      "actual_peak_mw": 2394.0,
+      "pred_ridge": 2373.6,
+      "pred_extra_trees": 2122.0,
+      "pred_lightgbm": 2201.1,
+      "pred_catboost": 2118.6,
+      "pred_ensemble": 2203.8
+    },
+    {
+      "date": "2026-08-16",
+      "actual_peak_mw": 2496.0,
+      "pred_ridge": 2408.7,
+      "pred_extra_trees": 2182.8,
+      "pred_lightgbm": 2242.1,
+      "pred_catboost": 2147.8,
+      "pred_ensemble": 2245.4
+    },
+    {
+      "date": "2026-08-17",
+      "actual_peak_mw": 2349.0,
+      "pred_ridge": 2362.8,
+      "pred_extra_trees": 2139.9,
+      "pred_lightgbm": 2190.7,
+      "pred_catboost": 2104.8,
+      "pred_ensemble": 2199.6
+    },
+    {
+      "date": "2026-08-18",
+      "actual_peak_mw": 2184.0,
+      "pred_ridge": 2291.2,
+      "pred_extra_trees": 2003.1,
+      "pred_lightgbm": 2071.9,
+      "pred_catboost": 1982.8,
+      "pred_ensemble": 2087.2
+    },
+    {
+      "date": "2026-08-19",
+      "actual_peak_mw": 2365.0,
+      "pred_ridge": 2240.9,
+      "pred_extra_trees": 2012.8,
+      "pred_lightgbm": 2142.0,
+      "pred_catboost": 2040.3,
+      "pred_ensemble": 2109.0
+    },
+    {
+      "date": "2026-08-20",
+      "actual_peak_mw": 2466.0,
+      "pred_ridge": 2342.6,
+      "pred_extra_trees": 2074.7,
+      "pred_lightgbm": 2210.5,
+      "pred_catboost": 2128.4,
+      "pred_ensemble": 2189.0
+    },
+    {
+      "date": "2026-08-21",
+      "actual_peak_mw": 2515.0,
+      "pred_ridge": 2396.4,
+      "pred_extra_trees": 2158.7,
+      "pred_lightgbm": 2209.8,
+      "pred_catboost": 2151.4,
+      "pred_ensemble": 2229.1
+    },
+    {
+      "date": "2026-08-22",
+      "actual_peak_mw": 2423.0,
+      "pred_ridge": 2433.3,
+      "pred_extra_trees": 2187.8,
+      "pred_lightgbm": 2255.6,
+      "pred_catboost": 2154.9,
+      "pred_ensemble": 2257.9
+    },
+    {
+      "date": "2026-08-23",
+      "actual_peak_mw": 2435.0,
+      "pred_ridge": 2432.7,
+      "pred_extra_trees": 2170.9,
+      "pred_lightgbm": 2220.9,
+      "pred_catboost": 2140.0,
+      "pred_ensemble": 2241.1
+    },
+    {
+      "date": "2026-08-24",
+      "actual_peak_mw": 2413.0,
+      "pred_ridge": 2370.3,
+      "pred_extra_trees": 2087.1,
+      "pred_lightgbm": 2162.2,
+      "pred_catboost": 2078.6,
+      "pred_ensemble": 2174.5
+    },
+    {
+      "date": "2026-08-25",
+      "actual_peak_mw": 2487.0,
+      "pred_ridge": 2389.6,
+      "pred_extra_trees": 2085.2,
+      "pred_lightgbm": 2197.0,
+      "pred_catboost": 2102.4,
+      "pred_ensemble": 2193.5
+    },
+    {
+      "date": "2026-08-26",
+      "actual_peak_mw": 2464.0,
+      "pred_ridge": 2416.7,
+      "pred_extra_trees": 2139.5,
+      "pred_lightgbm": 2189.7,
+      "pred_catboost": 2131.0,
+      "pred_ensemble": 2219.2
+    },
+    {
+      "date": "2026-08-27",
+      "actual_peak_mw": 2367.0,
+      "pred_ridge": 2416.5,
+      "pred_extra_trees": 2144.0,
+      "pred_lightgbm": 2189.0,
+      "pred_catboost": 2129.5,
+      "pred_ensemble": 2219.8
+    },
+    {
+      "date": "2026-08-28",
+      "actual_peak_mw": 2435.0,
+      "pred_ridge": 2392.5,
+      "pred_extra_trees": 2153.4,
+      "pred_lightgbm": 2217.8,
+      "pred_catboost": 2134.1,
+      "pred_ensemble": 2224.4
+    },
+    {
+      "date": "2026-08-29",
+      "actual_peak_mw": 2387.0,
+      "pred_ridge": 2369.4,
+      "pred_extra_trees": 2101.8,
+      "pred_lightgbm": 2141.3,
+      "pred_catboost": 2080.7,
+      "pred_ensemble": 2173.3
+    },
+    {
+      "date": "2026-08-30",
+      "actual_peak_mw": 2361.0,
+      "pred_ridge": 2373.1,
+      "pred_extra_trees": 2128.2,
+      "pred_lightgbm": 2175.7,
+      "pred_catboost": 2110.0,
+      "pred_ensemble": 2196.8
+    },
+    {
+      "date": "2026-08-31",
+      "actual_peak_mw": 2340.0,
+      "pred_ridge": 2302.1,
+      "pred_extra_trees": 2075.1,
+      "pred_lightgbm": 2149.0,
+      "pred_catboost": 2070.1,
+      "pred_ensemble": 2149.1
+    },
+    {
+      "date": "2026-09-01",
+      "actual_peak_mw": 2276.0,
+      "pred_ridge": 2276.7,
+      "pred_extra_trees": 2026.4,
+      "pred_lightgbm": 2094.2,
+      "pred_catboost": 2034.1,
+      "pred_ensemble": 2107.8
+    },
+    {
+      "date": "2026-09-02",
+      "actual_peak_mw": 2148.0,
+      "pred_ridge": 2290.6,
+      "pred_extra_trees": 2016.0,
+      "pred_lightgbm": 2161.8,
+      "pred_catboost": 2048.3,
+      "pred_ensemble": 2129.2
+    },
+    {
+      "date": "2026-09-03",
+      "actual_peak_mw": 2356.0,
+      "pred_ridge": 2295.6,
+      "pred_extra_trees": 2049.8,
+      "pred_lightgbm": 2210.4,
+      "pred_catboost": 2084.0,
+      "pred_ensemble": 2160.0
+    },
+    {
+      "date": "2026-09-04",
+      "actual_peak_mw": 2349.0,
+      "pred_ridge": 2329.8,
+      "pred_extra_trees": 2114.7,
+      "pred_lightgbm": 2216.5,
+      "pred_catboost": 2129.2,
+      "pred_ensemble": 2197.6
+    },
+    {
+      "date": "2026-09-05",
+      "actual_peak_mw": 2276.0,
+      "pred_ridge": 2366.0,
+      "pred_extra_trees": 2182.3,
+      "pred_lightgbm": 2263.0,
+      "pred_catboost": 2179.9,
+      "pred_ensemble": 2247.8
+    },
+    {
+      "date": "2026-09-06",
+      "actual_peak_mw": 2359.0,
+      "pred_ridge": 2330.5,
+      "pred_extra_trees": 2153.4,
+      "pred_lightgbm": 2185.6,
+      "pred_catboost": 2134.9,
+      "pred_ensemble": 2201.1
+    },
+    {
+      "date": "2026-09-07",
+      "actual_peak_mw": 2378.0,
+      "pred_ridge": 2354.9,
+      "pred_extra_trees": 2171.6,
+      "pred_lightgbm": 2222.3,
+      "pred_catboost": 2147.9,
+      "pred_ensemble": 2224.2
+    },
+    {
+      "date": "2026-09-08",
+      "actual_peak_mw": 2382.0,
+      "pred_ridge": 2351.1,
+      "pred_extra_trees": 2155.5,
+      "pred_lightgbm": 2193.6,
+      "pred_catboost": 2151.6,
+      "pred_ensemble": 2213.0
+    },
+    {
+      "date": "2026-09-09",
+      "actual_peak_mw": 2249.0,
+      "pred_ridge": 2327.9,
+      "pred_extra_trees": 2099.0,
+      "pred_lightgbm": 2167.9,
+      "pred_catboost": 2088.0,
+      "pred_ensemble": 2170.7
+    },
+    {
+      "date": "2026-09-10",
+      "actual_peak_mw": 2264.0,
+      "pred_ridge": 2284.3,
+      "pred_extra_trees": 2088.0,
+      "pred_lightgbm": 2145.6,
+      "pred_catboost": 2074.3,
+      "pred_ensemble": 2148.0
+    },
+    {
+      "date": "2026-09-11",
+      "actual_peak_mw": 2290.0,
+      "pred_ridge": 2263.8,
+      "pred_extra_trees": 2057.9,
+      "pred_lightgbm": 2172.0,
+      "pred_catboost": 2055.3,
+      "pred_ensemble": 2137.2
+    },
+    {
+      "date": "2026-09-12",
+      "actual_peak_mw": 2431.0,
+      "pred_ridge": 2275.3,
+      "pred_extra_trees": 2095.7,
+      "pred_lightgbm": 2208.8,
+      "pred_catboost": 2128.9,
+      "pred_ensemble": 2177.2
+    },
+    {
+      "date": "2026-09-13",
+      "actual_peak_mw": 2337.0,
+      "pred_ridge": 2345.9,
+      "pred_extra_trees": 2138.1,
+      "pred_lightgbm": 2233.5,
+      "pred_catboost": 2154.8,
+      "pred_ensemble": 2218.1
+    },
+    {
+      "date": "2026-09-14",
+      "actual_peak_mw": 2565.0,
+      "pred_ridge": 2339.6,
+      "pred_extra_trees": 2162.2,
+      "pred_lightgbm": 2233.7,
+      "pred_catboost": 2156.4,
+      "pred_ensemble": 2223.0
+    },
+    {
+      "date": "2026-09-15",
+      "actual_peak_mw": 2316.0,
+      "pred_ridge": 2414.6,
+      "pred_extra_trees": 2188.6,
+      "pred_lightgbm": 2271.8,
+      "pred_catboost": 2164.8,
+      "pred_ensemble": 2260.0
+    },
+    {
+      "date": "2026-09-16",
+      "actual_peak_mw": 2299.0,
+      "pred_ridge": 2374.4,
+      "pred_extra_trees": 2201.9,
+      "pred_lightgbm": 2254.4,
+      "pred_catboost": 2156.4,
+      "pred_ensemble": 2246.8
+    },
+    {
+      "date": "2026-09-17",
+      "actual_peak_mw": 2244.0,
+      "pred_ridge": 2314.1,
+      "pred_extra_trees": 2149.7,
+      "pred_lightgbm": 2174.2,
+      "pred_catboost": 2114.3,
+      "pred_ensemble": 2188.1
+    },
+    {
+      "date": "2026-09-18",
+      "actual_peak_mw": 2334.0,
+      "pred_ridge": 2329.1,
+      "pred_extra_trees": 2180.8,
+      "pred_lightgbm": 2263.1,
+      "pred_catboost": 2163.4,
+      "pred_ensemble": 2234.1
+    },
+    {
+      "date": "2026-09-19",
+      "actual_peak_mw": 2316.0,
+      "pred_ridge": 2354.6,
+      "pred_extra_trees": 2150.9,
+      "pred_lightgbm": 2193.4,
+      "pred_catboost": 2135.5,
+      "pred_ensemble": 2208.6
+    },
+    {
+      "date": "2026-09-20",
+      "actual_peak_mw": 2394.0,
+      "pred_ridge": 2330.1,
+      "pred_extra_trees": 2135.1,
+      "pred_lightgbm": 2186.0,
+      "pred_catboost": 2101.7,
+      "pred_ensemble": 2188.2
+    },
+    {
+      "date": "2026-09-21",
+      "actual_peak_mw": 2371.0,
+      "pred_ridge": 2351.3,
+      "pred_extra_trees": 2130.8,
+      "pred_lightgbm": 2192.0,
+      "pred_catboost": 2112.6,
+      "pred_ensemble": 2196.7
+    },
+    {
+      "date": "2026-09-22",
+      "actual_peak_mw": 2425.0,
+      "pred_ridge": 2312.6,
+      "pred_extra_trees": 2141.9,
+      "pred_lightgbm": 2203.9,
+      "pred_catboost": 2120.0,
+      "pred_ensemble": 2194.6
+    },
+    {
+      "date": "2026-09-23",
+      "actual_peak_mw": 2133.0,
+      "pred_ridge": 2254.3,
+      "pred_extra_trees": 2037.0,
+      "pred_lightgbm": 2112.5,
+      "pred_catboost": 2017.9,
+      "pred_ensemble": 2105.4
+    },
+    {
+      "date": "2026-09-24",
+      "actual_peak_mw": 2125.0,
+      "pred_ridge": 2177.5,
+      "pred_extra_trees": 1964.9,
+      "pred_lightgbm": 2051.5,
+      "pred_catboost": 1902.9,
+      "pred_ensemble": 2024.2
+    },
+    {
+      "date": "2026-09-25",
+      "actual_peak_mw": 1770.0,
+      "pred_ridge": 2133.8,
+      "pred_extra_trees": 1943.8,
+      "pred_lightgbm": 2058.2,
+      "pred_catboost": 1912.5,
+      "pred_ensemble": 2012.1
+    },
+    {
+      "date": "2026-09-26",
+      "actual_peak_mw": 1975.0,
+      "pred_ridge": 2010.4,
+      "pred_extra_trees": 1721.9,
+      "pred_lightgbm": 1839.3,
+      "pred_catboost": 1843.2,
+      "pred_ensemble": 1853.7
+    },
+    {
+      "date": "2026-09-27",
+      "actual_peak_mw": 2157.0,
+      "pred_ridge": 2107.6,
+      "pred_extra_trees": 2013.4,
+      "pred_lightgbm": 2019.7,
+      "pred_catboost": 1996.9,
+      "pred_ensemble": 2034.4
+    },
+    {
+      "date": "2026-09-28",
+      "actual_peak_mw": 2215.0,
+      "pred_ridge": 2201.9,
+      "pred_extra_trees": 2147.9,
+      "pred_lightgbm": 2209.9,
+      "pred_catboost": 2144.3,
+      "pred_ensemble": 2176.0
+    },
+    {
+      "date": "2026-09-29",
+      "actual_peak_mw": 2162.0,
+      "pred_ridge": 2213.4,
+      "pred_extra_trees": 2171.5,
+      "pred_lightgbm": 2217.6,
+      "pred_catboost": 2164.8,
+      "pred_ensemble": 2191.8
+    },
+    {
+      "date": "2026-09-30",
+      "actual_peak_mw": 2250.0,
+      "pred_ridge": 2216.4,
+      "pred_extra_trees": 2170.7,
+      "pred_lightgbm": 2226.0,
+      "pred_catboost": 2163.7,
+      "pred_ensemble": 2194.2
+    },
+    {
+      "date": "2026-10-01",
+      "actual_peak_mw": 2193.0,
+      "pred_ridge": 2246.0,
+      "pred_extra_trees": 2160.7,
+      "pred_lightgbm": 2209.1,
+      "pred_catboost": 2151.2,
+      "pred_ensemble": 2191.8
+    },
+    {
+      "date": "2026-10-02",
+      "actual_peak_mw": 2371.0,
+      "pred_ridge": 2265.3,
+      "pred_extra_trees": 2170.2,
+      "pred_lightgbm": 2225.7,
+      "pred_catboost": 2153.6,
+      "pred_ensemble": 2203.7
+    },
+    {
+      "date": "2026-10-03",
+      "actual_peak_mw": 2389.0,
+      "pred_ridge": 2297.1,
+      "pred_extra_trees": 2172.3,
+      "pred_lightgbm": 2233.0,
+      "pred_catboost": 2138.2,
+      "pred_ensemble": 2210.1
+    },
+    {
+      "date": "2026-10-04",
+      "actual_peak_mw": 2427.0,
+      "pred_ridge": 2302.9,
+      "pred_extra_trees": 2162.9,
+      "pred_lightgbm": 2212.0,
+      "pred_catboost": 2150.3,
+      "pred_ensemble": 2207.0
+    },
+    {
+      "date": "2026-10-05",
+      "actual_peak_mw": 2372.0,
+      "pred_ridge": 2307.4,
+      "pred_extra_trees": 2172.2,
+      "pred_lightgbm": 2232.8,
+      "pred_catboost": 2184.3,
+      "pred_ensemble": 2224.2
+    },
+    {
+      "date": "2026-10-06",
+      "actual_peak_mw": 2164.0,
+      "pred_ridge": 2257.2,
+      "pred_extra_trees": 2141.9,
+      "pred_lightgbm": 2194.8,
+      "pred_catboost": 2133.0,
+      "pred_ensemble": 2181.7
+    },
+    {
+      "date": "2026-10-07",
+      "actual_peak_mw": 2081.0,
+      "pred_ridge": 2217.8,
+      "pred_extra_trees": 2125.8,
+      "pred_lightgbm": 2195.8,
+      "pred_catboost": 2110.6,
+      "pred_ensemble": 2162.5
+    },
+    {
+      "date": "2026-10-08",
+      "actual_peak_mw": 2028.0,
+      "pred_ridge": 2178.1,
+      "pred_extra_trees": 2057.9,
+      "pred_lightgbm": 2033.2,
+      "pred_catboost": 2059.7,
+      "pred_ensemble": 2082.2
+    },
+    {
+      "date": "2026-10-09",
+      "actual_peak_mw": 2354.0,
+      "pred_ridge": 2148.1,
+      "pred_extra_trees": 2054.2,
+      "pred_lightgbm": 2095.5,
+      "pred_catboost": 2075.9,
+      "pred_ensemble": 2093.4
+    },
+    {
+      "date": "2026-10-10",
+      "actual_peak_mw": 2341.0,
+      "pred_ridge": 2236.8,
+      "pred_extra_trees": 2123.9,
+      "pred_lightgbm": 2174.3,
+      "pred_catboost": 2122.3,
+      "pred_ensemble": 2164.3
+    },
+    {
+      "date": "2026-10-11",
+      "actual_peak_mw": 2345.0,
+      "pred_ridge": 2244.3,
+      "pred_extra_trees": 2121.4,
+      "pred_lightgbm": 2203.3,
+      "pred_catboost": 2120.0,
+      "pred_ensemble": 2172.2
+    },
+    {
+      "date": "2026-10-12",
+      "actual_peak_mw": 2391.0,
+      "pred_ridge": 2259.1,
+      "pred_extra_trees": 2142.1,
+      "pred_lightgbm": 2238.1,
+      "pred_catboost": 2145.9,
+      "pred_ensemble": 2196.3
+    },
+    {
+      "date": "2026-10-13",
+      "actual_peak_mw": 2422.0,
+      "pred_ridge": 2261.0,
+      "pred_extra_trees": 2151.2,
+      "pred_lightgbm": 2222.8,
+      "pred_catboost": 2146.7,
+      "pred_ensemble": 2195.4
+    },
+    {
+      "date": "2026-10-14",
+      "actual_peak_mw": 2384.0,
+      "pred_ridge": 2325.2,
+      "pred_extra_trees": 2150.7,
+      "pred_lightgbm": 2223.4,
+      "pred_catboost": 2158.1,
+      "pred_ensemble": 2214.4
+    },
+    {
+      "date": "2026-10-15",
+      "actual_peak_mw": 2507.0,
+      "pred_ridge": 2319.6,
+      "pred_extra_trees": 2165.4,
+      "pred_lightgbm": 2229.7,
+      "pred_catboost": 2128.2,
+      "pred_ensemble": 2210.7
+    },
+    {
+      "date": "2026-10-16",
+      "actual_peak_mw": 2346.0,
+      "pred_ridge": 2374.1,
+      "pred_extra_trees": 2169.2,
+      "pred_lightgbm": 2226.8,
+      "pred_catboost": 2147.4,
+      "pred_ensemble": 2229.4
+    },
+    {
+      "date": "2026-10-17",
+      "actual_peak_mw": 2368.0,
+      "pred_ridge": 2352.5,
+      "pred_extra_trees": 2153.0,
+      "pred_lightgbm": 2209.7,
+      "pred_catboost": 2139.0,
+      "pred_ensemble": 2213.6
+    },
+    {
+      "date": "2026-10-18",
+      "actual_peak_mw": 2387.0,
+      "pred_ridge": 2308.6,
+      "pred_extra_trees": 2100.4,
+      "pred_lightgbm": 2207.3,
+      "pred_catboost": 2162.5,
+      "pred_ensemble": 2194.7
+    },
+    {
+      "date": "2026-10-19",
+      "actual_peak_mw": 2313.0,
+      "pred_ridge": 2276.6,
+      "pred_extra_trees": 2089.4,
+      "pred_lightgbm": 2191.1,
+      "pred_catboost": 2108.3,
+      "pred_ensemble": 2166.4
+    },
+    {
+      "date": "2026-10-20",
+      "actual_peak_mw": 2120.0,
+      "pred_ridge": 2218.5,
+      "pred_extra_trees": 2048.6,
+      "pred_lightgbm": 2169.6,
+      "pred_catboost": 2112.3,
+      "pred_ensemble": 2137.2
+    },
+    {
+      "date": "2026-10-21",
+      "actual_peak_mw": 2090.0,
+      "pred_ridge": 2197.5,
+      "pred_extra_trees": 2087.2,
+      "pred_lightgbm": 2183.9,
+      "pred_catboost": 2102.7,
+      "pred_ensemble": 2142.8
+    },
+    {
+      "date": "2026-10-22",
+      "actual_peak_mw": 2288.0,
+      "pred_ridge": 2164.5,
+      "pred_extra_trees": 2076.7,
+      "pred_lightgbm": 2081.1,
+      "pred_catboost": 2102.4,
+      "pred_ensemble": 2106.2
+    },
+    {
+      "date": "2026-10-23",
+      "actual_peak_mw": 2235.0,
+      "pred_ridge": 2218.1,
+      "pred_extra_trees": 2120.2,
+      "pred_lightgbm": 2174.1,
+      "pred_catboost": 2119.7,
+      "pred_ensemble": 2158.0
+    },
+    {
+      "date": "2026-10-24",
+      "actual_peak_mw": 2324.0,
+      "pred_ridge": 2224.2,
+      "pred_extra_trees": 2104.9,
+      "pred_lightgbm": 2177.1,
+      "pred_catboost": 2114.1,
+      "pred_ensemble": 2155.1
+    },
+    {
+      "date": "2026-10-25",
+      "actual_peak_mw": 2284.0,
+      "pred_ridge": 2238.4,
+      "pred_extra_trees": 2096.1,
+      "pred_lightgbm": 2175.7,
+      "pred_catboost": 2110.7,
+      "pred_ensemble": 2155.2
+    },
+    {
+      "date": "2026-10-26",
+      "actual_peak_mw": 2311.0,
+      "pred_ridge": 2235.3,
+      "pred_extra_trees": 2106.1,
+      "pred_lightgbm": 2201.4,
+      "pred_catboost": 2130.6,
+      "pred_ensemble": 2168.4
+    },
+    {
+      "date": "2026-10-27",
+      "actual_peak_mw": 2188.0,
+      "pred_ridge": 2255.5,
+      "pred_extra_trees": 2132.5,
+      "pred_lightgbm": 2198.2,
+      "pred_catboost": 2139.0,
+      "pred_ensemble": 2181.3
+    },
+    {
+      "date": "2026-10-28",
+      "actual_peak_mw": 2223.0,
+      "pred_ridge": 2196.1,
+      "pred_extra_trees": 2067.7,
+      "pred_lightgbm": 2113.7,
+      "pred_catboost": 2053.9,
+      "pred_ensemble": 2107.8
+    },
+    {
+      "date": "2026-10-29",
+      "actual_peak_mw": 2150.0,
+      "pred_ridge": 2150.3,
+      "pred_extra_trees": 1986.3,
+      "pred_lightgbm": 2037.7,
+      "pred_catboost": 2007.1,
+      "pred_ensemble": 2045.4
+    },
+    {
+      "date": "2026-10-30",
+      "actual_peak_mw": 2181.0,
+      "pred_ridge": 2180.5,
+      "pred_extra_trees": 2001.0,
+      "pred_lightgbm": 2090.8,
+      "pred_catboost": 2043.4,
+      "pred_ensemble": 2078.9
+    },
+    {
+      "date": "2026-10-31",
+      "actual_peak_mw": 2237.0,
+      "pred_ridge": 2206.2,
+      "pred_extra_trees": 2029.9,
+      "pred_lightgbm": 2110.1,
+      "pred_catboost": 2085.5,
+      "pred_ensemble": 2107.9
+    },
+    {
+      "date": "2026-11-01",
+      "actual_peak_mw": 2195.0,
+      "pred_ridge": 2212.2,
+      "pred_extra_trees": 2074.6,
+      "pred_lightgbm": 2137.7,
+      "pred_catboost": 2111.1,
+      "pred_ensemble": 2133.9
+    },
+    {
+      "date": "2026-11-02",
+      "actual_peak_mw": 2269.0,
+      "pred_ridge": 2201.6,
+      "pred_extra_trees": 2060.8,
+      "pred_lightgbm": 2146.2,
+      "pred_catboost": 2118.0,
+      "pred_ensemble": 2131.6
+    },
+    {
+      "date": "2026-11-03",
+      "actual_peak_mw": 2342.0,
+      "pred_ridge": 2235.6,
+      "pred_extra_trees": 2097.9,
+      "pred_lightgbm": 2163.5,
+      "pred_catboost": 2132.8,
+      "pred_ensemble": 2157.4
+    },
+    {
+      "date": "2026-11-04",
+      "actual_peak_mw": 2297.0,
+      "pred_ridge": 2265.5,
+      "pred_extra_trees": 2115.7,
+      "pred_lightgbm": 2142.0,
+      "pred_catboost": 2137.3,
+      "pred_ensemble": 2165.1
+    },
+    {
+      "date": "2026-11-05",
+      "actual_peak_mw": 2268.0,
+      "pred_ridge": 2271.5,
+      "pred_extra_trees": 2150.8,
+      "pred_lightgbm": 2159.8,
+      "pred_catboost": 2139.5,
+      "pred_ensemble": 2180.4
+    },
+    {
+      "date": "2026-11-06",
+      "actual_peak_mw": 2270.0,
+      "pred_ridge": 2347.1,
+      "pred_extra_trees": 2151.8,
+      "pred_lightgbm": 2141.4,
+      "pred_catboost": 2136.6,
+      "pred_ensemble": 2194.2
+    },
+    {
+      "date": "2026-11-07",
+      "actual_peak_mw": 2290.0,
+      "pred_ridge": 2254.9,
+      "pred_extra_trees": 2147.8,
+      "pred_lightgbm": 2185.0,
+      "pred_catboost": 2137.3,
+      "pred_ensemble": 2181.2
+    },
+    {
+      "date": "2026-11-08",
+      "actual_peak_mw": 2233.0,
+      "pred_ridge": 2290.1,
+      "pred_extra_trees": 2134.3,
+      "pred_lightgbm": 2123.7,
+      "pred_catboost": 2118.5,
+      "pred_ensemble": 2166.6
+    },
+    {
+      "date": "2026-11-09",
+      "actual_peak_mw": 2254.0,
+      "pred_ridge": 2277.4,
+      "pred_extra_trees": 2111.3,
+      "pred_lightgbm": 2118.7,
+      "pred_catboost": 2130.4,
+      "pred_ensemble": 2159.5
+    }
+  ]
+}

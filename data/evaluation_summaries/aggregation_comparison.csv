@@ -1,0 +1,5 @@
+granularity,n_periods,mape,wape
+Daily (h=1),365,3.0,2.96
+Weekly (7d blocks),52,1.42,1.44
+Monthly (Calendar),13,0.73,0.72
+Quarterly (Calendar),5,0.51,0.6

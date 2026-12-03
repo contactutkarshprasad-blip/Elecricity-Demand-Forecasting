@@ -1,0 +1,5 @@
+classifier,optimal_threshold,precision,recall,f1_score,pr_auc,roc_auc,operational_cost
+xgboost_clf,0.57,74.14,86.0,79.63,87.89,95.38,43.0
+random_forest_clf,0.43,67.19,86.0,75.44,86.16,96.03,49.0
+lightgbm_clf,0.58,62.32,86.0,72.27,85.52,94.58,54.0
+logistic_regression,0.69,57.89,88.0,69.84,79.95,94.44,56.0

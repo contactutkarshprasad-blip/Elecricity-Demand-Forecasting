@@ -1,0 +1,71 @@
+{
+  "quarterly_summary": [
+    {
+      "quarter": "2026Q4",
+      "demand_mu_Low_Growth": 2102.59,
+      "demand_mu_Base_Growth": 2171.64,
+      "demand_mu_High_Growth": 2216.38,
+      "demand_mu_Extreme_Stress": 2279.6,
+      "peak_mw_Low_Growth": 2399.4,
+      "peak_mw_Base_Growth": 2476.9,
+      "peak_mw_High_Growth": 2526.2,
+      "peak_mw_Extreme_Stress": 2596.6
+    },
+    {
+      "quarter": "2027Q1",
+      "demand_mu_Low_Growth": 3727.68,
+      "demand_mu_Base_Growth": 3849.84,
+      "demand_mu_High_Growth": 3928.55,
+      "demand_mu_Extreme_Stress": 4040.08,
+      "peak_mw_Low_Growth": 2449.6,
+      "peak_mw_Base_Growth": 2528.5,
+      "peak_mw_High_Growth": 2578.6,
+      "peak_mw_Extreme_Stress": 2650.3
+    },
+    {
+      "quarter": "2027Q2",
+      "demand_mu_Low_Growth": 4454.06,
+      "demand_mu_Base_Growth": 4630.66,
+      "demand_mu_High_Growth": 4762.42,
+      "demand_mu_Extreme_Stress": 4933.63,
+      "peak_mw_Low_Growth": 2646.1,
+      "peak_mw_Base_Growth": 2749.9,
+      "peak_mw_High_Growth": 2826.7,
+      "peak_mw_Extreme_Stress": 2927.1
+    },
+    {
+      "quarter": "2027Q3",
+      "demand_mu_Low_Growth": 4516.47,
+      "demand_mu_Base_Growth": 4695.34,
+      "demand_mu_High_Growth": 4828.77,
+      "demand_mu_Extreme_Stress": 5002.25,
+      "peak_mw_Low_Growth": 2630.8,
+      "peak_mw_Base_Growth": 2734.1,
+      "peak_mw_High_Growth": 2810.7,
+      "peak_mw_Extreme_Stress": 2910.6
+    },
+    {
+      "quarter": "2027Q4",
+      "demand_mu_Low_Growth": 1842.21,
+      "demand_mu_Base_Growth": 1901.73,
+      "demand_mu_High_Growth": 1939.58,
+      "demand_mu_Extreme_Stress": 1993.68,
+      "peak_mw_Low_Growth": 2560.3,
+      "peak_mw_Base_Growth": 2642.4,
+      "peak_mw_High_Growth": 2694.2,
+      "peak_mw_Extreme_Stress": 2768.6
+    }
+  ],
+  "annual_totals": {
+    "low": 16643.0,
+    "base": 17249.2,
+    "high": 17675.7,
+    "extreme": 18249.2
+  },
+  "annual_peak_mw": {
+    "low": 2646.0,
+    "base": 2750.0,
+    "high": 2827.0,
+    "extreme": 2927.0
+  }
+}

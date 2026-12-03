@@ -1,0 +1,4 @@
+horizon,single_stage_ensemble_mape,level_shape_mape,hybrid_mape,best_architecture
+7,6.461,3.828,4.653,level_shape
+14,6.491,4.403,5.1,level_shape
+30,6.875,5.492,5.924,level_shape

@@ -1,0 +1,34 @@
+# Secrets & Local Config
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credentials*
+
+# Python & Environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large Archives & Binary Models
+*.zip
+*.tar.gz
+*.7z
+*.joblib
+*.pkl
+*.pickle
+catboost_info/
+*.log
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

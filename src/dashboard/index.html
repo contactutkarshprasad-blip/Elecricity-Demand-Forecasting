@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forecasting Tool | Jharkhand Electricity Demand Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000000'/%3E%3Ctext x='6' y='23' font-family='Arial' font-weight='bold' font-size='20' fill='%23ffffff'%3ED%3C/text%3E%3Ccircle cx='24' cy='21' r='3' fill='%2386BC25'/%3E%3C/svg%3E">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js & Lucide Icons (Local + CDN Fallback) -->
+  <script src="/static/js/chart.min.js"></script>
+  <script>
+    if (typeof Chart === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js"><\/script>');
+    }
+  </script>
+  <script src="/static/js/lucide.min.js"></script>
+  <script>
+    if (typeof lucide === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"><\/script>');
+    }
+  </script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandBlack: '#000000',
+            brandObsidian: '#111214',
+            brandCharcoal: '#2C3539',
+            brandCanvas: '#F4F6F8',
+            brandCard: '#FFFFFF',
+            brandBorder: '#E2E8F0',
+            brandGreen: '#86BC25',
+            brandForest: '#26890D',
+            brandBlue: '#0076A8',
+            brandCyan: '#00A3E0',
+            brandTeal: '#0D8390',
+            brandAmber: '#ED8B00',
+            brandRed: '#DA291C',
+            brandMuted: '#64748B'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #F4F6F8;
+      --bg-card: #FFFFFF;
+      --border-card: #E2E8F0;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --bg-subtle: #F8FAFC;
+    }
+    body.dark-boardroom {
+      --bg-canvas: #0D0E10;
+      --bg-card: #16181D;
+      --border-card: #2A2E37;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --bg-subtle: #1D2026;
+    }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: "Open Sans", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .exec-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+    .exec-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+    }
+    .text-main { color: var(--text-main); }
+    .text-muted-dyn { color: var(--text-muted); }
+    .nav-item {
+      color: #9CA3AF;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover {
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(134, 188, 37, 0.16) 0%, rgba(134, 188, 37, 0.02) 100%);
+      border-left: 3px solid #86BC25 !important;
+      color: #FFFFFF !important;
+      font-weight: 600;
+    }
+    .nav-active i, .nav-active svg {
+      color: #86BC25 !important;
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+    body.dark-boardroom ::-webkit-scrollbar-thumb { background: #334155; }
+    body.dark-boardroom .border-brandBorder, body.dark-boardroom .divide-brandBorder > :not([hidden]) ~ :not([hidden]) { border-color: #2A2E37 !important; }
+    ::-webkit-scrollbar-thumb:hover { background: #86BC25; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+  <!-- LEFT NAVIGATION SIDEBAR -->
+  <aside class="w-64 bg-brandBlack text-white flex flex-col border-r border-neutral-800 z-20 shrink-0">
+    <!-- Brand Identity -->
+    <div class="px-5 py-5 border-b border-neutral-800">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[15px] font-extrabold tracking-tight text-white whitespace-nowrap">Forecasting Tool<span class="text-brandGreen">.</span></span>
+        <span class="text-[9px] font-semibold uppercase tracking-widest px-1.5 py-0.5 rounded bg-brandGreen/15 text-brandGreen border border-brandGreen/30 shrink-0">Analytics</span>
+      </div>
+      <div class="mt-2 pt-2 border-t border-neutral-900">
+        <h1 class="text-xs font-bold tracking-wider uppercase text-neutral-200 leading-snug">Jharkhand Power Grid</h1>
+        <p class="text-[11px] text-neutral-400">Demand Forecasting Intelligence</p>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="flex-1 overflow-y-auto py-4 px-2 space-y-1">
+      <button onclick="switchTab('overview')" id="nav-overview" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition nav-active">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Executive Overview</span>
+      </button>
+      <button onclick="switchTab('live-forecast')" id="nav-live-forecast" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+        <span>Live Demand Forecast</span>
+      </button>
+      <button onclick="switchTab('historical-explorer')" id="nav-historical-explorer" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="history" class="w-4 h-4"></i>
+        <span>Historical Explorer</span>
+      </button>
+      <button onclick="switchTab('weather-demand')" id="nav-weather-demand" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="cloud-sun" class="w-4 h-4"></i>
+        <span>Weather Analytics</span>
+      </button>
+      <button onclick="switchTab('model-performance')" id="nav-model-performance" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="award" class="w-4 h-4"></i>
+        <span>Model Performance</span>
+      </button>
+      <button onclick="switchTab('peak-alerts')" id="nav-peak-alerts" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+        <span>Peak Demand Alerts</span>
+      </button>
+      <button onclick="switchTab('peak-mw')" id="nav-peak-mw" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="activity" class="w-4 h-4"></i>
+        <span>Peak MW Forecast</span>
+      </button>
+      <button onclick="switchTab('scenarios')" id="nav-scenarios" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        <span>Long-Term Scenarios</span>
+      </button>
+      <button onclick="switchTab('data-quality')" id="nav-data-quality" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>Data &amp; Methodology</span>
+      </button>
+      <button onclick="switchTab('research-report')" id="nav-research-report" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-r-md text-sm transition">
+        <i data-lucide="file-text" class="w-4 h-4"></i>
+        <span>Project Research Report</span>
+      </button>
+    </nav>
+
+    <!-- Footer System Status -->
+    <div class="p-4 border-t border-neutral-800 bg-neutral-950 text-xs">
+      <div class="flex items-center space-x-2 text-brandGreen">
+        <span class="w-2 h-2 rounded-full bg-brandGreen animate-pulse"></span>
+        <span class="font-semibold tracking-wide">Telemetry Verified</span>
+      </div>
+      <p class="text-neutral-400 mt-1.5">NLDC Latest: <span id="kpi-nav-date" class="text-white font-mono">2026-11-09</span></p>
+      <p class="text-neutral-500 text-[10px] mt-0.5">Span: 13.8 Yrs (5,061 Days)</p>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Top Action Bar -->
+    <header class="h-16 exec-card rounded-none border-x-0 border-t-0 px-8 flex items-center justify-between shrink-0 z-10">
+      <div class="flex items-center space-x-3">
+        <div class="h-6 w-1 bg-brandGreen rounded-full"></div>
+        <div>
+          <h2 id="top-title" class="text-base font-bold text-main tracking-wide">EXECUTIVE OVERVIEW</h2>
+          <p class="text-xs text-muted-dyn">Energy, Resources &amp; Industrials · State Load Despatch Analytics</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <!-- Verified Badge -->
+        <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-brandGreen/15 text-brandForest border border-brandGreen/40">
+          <span class="w-1.5 h-1.5 rounded-full bg-brandGreen mr-1.5"></span> Target B Verified
+        </span>
+
+        <!-- Boardroom Theme Toggle -->
+        <button onclick="toggleTheme()" id="theme-toggle-btn" class="px-3 py-1.5 exec-subtle hover:border-brandGreen text-xs text-main rounded-md flex items-center space-x-1.5 transition" title="Switch Executive Light / Boardroom Dark">
+          <i data-lucide="moon" id="theme-icon" class="w-3.5 h-3.5 text-brandBlue"></i>
+          <span id="theme-label">Dark Mode</span>
+        </button>
+
+        <!-- Download Report CTAs -->
+        <a href="/download/report/markdown" download class="px-3 py-1.5 exec-subtle hover:border-brandBlue text-xs text-main rounded-md flex items-center space-x-1.5 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-brandBlue"></i>
+          <span>Report (MD)</span>
+        </a>
+        <a href="/download/report/docx" download class="px-3.5 py-1.5 bg-brandGreen hover:bg-brandForest text-xs font-bold text-white rounded-md shadow-sm flex items-center space-x-1.5 transition">
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+          <span>Export DOCX</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- CONTENT TABS CONTAINER -->
+    <div class="flex-1 overflow-y-auto p-6 md:p-8 space-y-6" id="tab-container">
+
+      <!-- ========================================== -->
+      <!-- TAB 1: EXECUTIVE OVERVIEW -->
+      <!-- ========================================== -->
+      <section id="tab-overview" class="space-y-6">
+        <!-- Executive Insight Banner -->
+        <div class="exec-card p-5 border-l-4 border-l-brandGreen flex flex-col md:flex-row justify-between md:items-center gap-4">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-brandForest bg-brandGreen/15 px-2 py-0.5 rounded">Executive Briefing</span>
+              <span class="text-xs text-muted-dyn">Jharkhand State Grid (NLDC + ERA5)</span>
+            </div>
+            <p id="kpi-banner-msg" class="text-sm md:text-base text-main mt-2 font-medium leading-relaxed">
+              Grid operational parameters stable. Demand running +4.8% above trailing 30-day baseline.
+            </p>
+          </div>
+          <div class="md:text-right md:pl-6 md:border-l border-brandBorder shrink-0">
+            <span class="text-[11px] uppercase tracking-wider text-muted-dyn block">Grid Reserve Status</span>
+            <div class="text-sm font-bold text-brandForest flex items-center md:justify-end mt-1">
+              <i data-lucide="check-circle" class="w-4 h-4 text-brandGreen mr-1.5"></i> Normal Reserve
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="exec-card p-5 border-t-2 border-t-brandBlue">
+            <div class="flex justify-between items-start text-muted-dyn text-xs font-bold uppercase tracking-wider">
+              <span>Latest Daily Energy Met</span>
+              <i data-lucide="zap" class="w-4 h-4 text-brandBlue"></i>
+            </div>
+            <div class="mt-2 flex items-baseline space-x-1.5">
+              <span id="kpi-met-val" class="text-3xl font-extrabold text-main">41.3</span>
+              <span class="text-xs font-medium text-muted-dyn">MU / day</span>
+            </div>
+            <div class="mt-2.5 text-xs text-brandForest font-semibold flex items-center">
+              <i data-lucide="check" class="w-3.5 h-3.5 mr-1 text-brandGreen"></i> Observed Grid Delivery
+            </div>
+          </div>
+
+          <div class="exec-card p-5 border-t-2 border-t-brandCyan">
+            <div class="flex justify-between items-start text-muted-dyn text-xs font-bold uppercase tracking-wider">
+              <span>Day-Ahead Forecast</span>
+              <i data-lucide="calendar" class="w-4 h-4 text-brandCyan"></i>
+            </div>
+            <div class="mt-2 flex items-baseline space-x-1.5">
+              <span id="kpi-fc-val" class="text-3xl font-extrabold text-brandBlue">42.7</span>
+              <span class="text-xs font-medium text-muted-dyn">MU / day</span>
+            </div>
+            <div class="mt-2.5 text-xs text-brandBlue font-semibold flex items-center">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5 mr-1"></i> P50 Ridge Projection
+            </div>
+          </div>
+
+          <div class="exec-card p-5 border-t-2 border-t-brandAmber">
+            <div class="flex justify-between items-start text-muted-dyn text-xs font-bold uppercase tracking-wider">
+              <span>Instantaneous Peak MW</span>
+              <i data-lucide="gauge" class="w-4 h-4 text-brandAmber"></i>
+            </div>
+            <div class="mt-2 flex items-baseline space-x-1.5">
+              <span id="kpi-peak-val" class="text-3xl font-extrabold text-main">2,254</span>
+              <span class="text-xs font-medium text-muted-dyn">MW</span>
+            </div>
+            <div class="mt-2.5 text-xs text-brandForest font-semibold flex items-center">
+              <i data-lucide="shield" class="w-3.5 h-3.5 mr-1 text-brandGreen"></i> 0 MW Reported Shortage
+            </div>
+          </div>
+
+          <div class="exec-card p-5 border-t-2 border-t-brandGreen">
+            <div class="flex justify-between items-start text-muted-dyn text-xs font-bold uppercase tracking-wider">
+              <span>Day-Ahead WAPE (Holdout)</span>
+              <i data-lucide="target" class="w-4 h-4 text-brandGreen"></i>
+            </div>
+            <div class="mt-2 flex items-baseline space-x-1.5">
+              <span id="kpi-wape-val" class="text-3xl font-extrabold text-brandForest">2.96%</span>
+              <span class="text-xs font-medium text-muted-dyn">WAPE</span>
+            </div>
+            <div class="mt-2.5 text-xs text-brandForest font-semibold flex items-center">
+              <i data-lucide="arrow-down-right" class="w-3.5 h-3.5 mr-1 text-brandGreen"></i> 56.6% Error Reduction vs Baseline
+            </div>
+          </div>
+        </div>
+
+        <!-- Overview Chart -->
+        <div class="exec-card p-6">
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
+            <div>
+              <h4 class="font-bold text-main text-base">Recent Demand Trajectory &amp; Short-Term Outlook (45-Day Window)</h4>
+              <p class="text-xs text-muted-dyn">Observed Historical Energy Met (MU/day) transitioning to Multi-Horizon Forecast &amp; Trailing Baseline</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-main">
+              <span class="flex items-center"><span class="w-3 h-3 bg-brandBlue rounded-sm mr-1.5"></span> Actual Demand</span>
+              <span class="flex items-center"><span class="w-3 h-3 bg-brandGreen rounded-sm mr-1.5"></span> Forecast Outlook</span>
+              <span class="flex items-center"><span class="w-3 h-3 bg-brandAmber rounded-sm mr-1.5"></span> Expected Baseline</span>
+            </div>
+          </div>
+          <div class="h-80 w-full relative">
+            <canvas id="overviewChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 2: LIVE DEMAND FORECAST -->
+      <!-- ========================================== -->
+      <section id="tab-live-forecast" class="hidden space-y-6">
+        <div class="exec-card p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-xs font-bold text-muted-dyn uppercase tracking-wider">Forecast Lead Horizon:</label>
+            <select id="forecast-horizon-select" onchange="updateForecastHorizon(this.value)" class="exec-subtle text-main rounded-md px-3 py-1.5 text-sm font-medium focus:outline-none focus:border-brandGreen">
+              <option value="1" selected>Tomorrow (1-Day Ahead)</option>
+              <option value="3">3-Day Horizon (2026-11-11 to 11-12)</option>
+              <option value="7">7-Day Weekly (Level &times; Shape)</option>
+              <option value="14">14-Day Fortnightly (Level &times; Shape)</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-5 text-xs font-medium text-main">
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-brandGreen mr-1.5"></span> Normal (&lt; +5%)</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-brandAmber mr-1.5"></span> Warning (+5% to +10%)</div>
+            <div class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-brandRed mr-1.5"></span> Critical (&gt; +10%)</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="exec-card p-4 border-l-4 border-l-brandBlue">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Projected Demand</span>
+            <div id="fc-demand-val" class="text-2xl font-extrabold text-main mt-1">42.67 MU</div>
+            <span id="fc-date-sub" class="text-[11px] text-muted-dyn">Target: 2026-11-10 (P50)</span>
+          </div>
+          <div class="exec-card p-4 border-l-4 border-l-brandCyan">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Expected Baseline</span>
+            <div id="fc-baseline-val" class="text-2xl font-extrabold text-brandBlue mt-1">42.10 MU</div>
+            <span class="text-[11px] text-muted-dyn">Trailing 14-Day Median</span>
+          </div>
+          <div class="exec-card p-4 border-l-4 border-l-brandGreen">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Deviation vs Baseline</span>
+            <div id="fc-dev-val" class="text-2xl font-extrabold text-brandForest mt-1">+1.35%</div>
+            <span id="fc-status-sub" class="text-[11px] text-muted-dyn">Status: Normal Range</span>
+          </div>
+          <div class="exec-card p-4 border-l-4 border-l-brandTeal">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Conformal Interval (P10–P90)</span>
+            <div id="fc-range-val" class="text-2xl font-extrabold text-brandTeal mt-1">41.47 - 44.31 MU</div>
+            <span class="text-[11px] text-brandForest font-semibold">Calibrated ~80% Coverage</span>
+          </div>
+        </div>
+
+        <div class="exec-card p-6">
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
+            <div>
+              <h4 class="font-bold text-main text-base">Dynamic Multi-Horizon Forecast &amp; Conformal Uncertainty Band</h4>
+              <p class="text-xs text-muted-dyn">Shaded P10–P90 band guarantees ~80% holdout statistical coverage; threshold triggers shown at +5% warning</p>
+            </div>
+            <button onclick="downloadForecastCSV()" class="px-3 py-1.5 exec-subtle hover:border-brandBlue text-xs font-semibold text-main rounded-md transition flex items-center space-x-1.5 self-start sm:self-auto">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-brandBlue"></i><span>Export JSON</span>
+            </button>
+          </div>
+          <div class="h-96 w-full relative">
+            <canvas id="liveForecastChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 3: HISTORICAL EXPLORER -->
+      <!-- ========================================== -->
+      <section id="tab-historical-explorer" class="hidden space-y-6">
+        <div class="exec-card p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-xs font-bold text-muted-dyn uppercase tracking-wider">Select Target Date:</label>
+            <input type="date" id="hist-date-picker" min="2013-01-01" max="2026-11-09" value="2024-03-01" onchange="exploreDate(this.value)" oninput="exploreDate(this.value)" class="exec-subtle text-main rounded-md px-3 py-1.5 text-sm font-medium focus:outline-none focus:border-brandGreen">
+            <span id="h-date-matched" class="text-xs font-mono px-2 py-1 rounded bg-brandGreen/15 text-brandForest font-semibold">Showing: 2024-03-01</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-muted-dyn mr-1">Quick Jump:</span>
+            <button onclick="jumpToDate('2024-03-01')" class="px-2.5 py-1 exec-subtle hover:border-brandGreen rounded text-main font-medium transition">Mar 2024 Break</button>
+            <button onclick="jumpToDate('2026-05-15')" class="px-2.5 py-1 exec-subtle hover:border-brandGreen rounded text-main font-medium transition">Summer 2026</button>
+            <button onclick="jumpToDate('2026-11-09')" class="px-2.5 py-1 exec-subtle hover:border-brandGreen rounded text-main font-medium transition">Latest (2026-11-09)</button>
+          </div>
+        </div>
+
+        <!-- Historical Date Detail Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" id="hist-detail-cards">
+          <div class="exec-card p-4 border-t-2 border-t-brandBlue">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Energy Met</span>
+            <div id="h-met" class="text-xl font-extrabold text-main mt-1">-- MU</div>
+            <span class="text-[11px] text-muted-dyn">Observed Volume</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandGreen">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Reported Shortage</span>
+            <div id="h-short" class="text-xl font-extrabold text-brandForest mt-1">-- MU</div>
+            <span class="text-[11px] text-muted-dyn">Clamped Load Shedding</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandTeal">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Instantaneous Peak</span>
+            <div id="h-mw" class="text-xl font-extrabold text-brandTeal mt-1">-- MW</div>
+            <span class="text-[11px] text-muted-dyn">Daily Grid Max</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandAmber">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Mean Temperature</span>
+            <div id="h-temp" class="text-xl font-extrabold text-brandAmber mt-1">-- °C</div>
+            <span class="text-[11px] text-muted-dyn">4-Station Weighted Index</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandCyan">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Cooling Degree Days</span>
+            <div id="h-cdd" class="text-xl font-extrabold text-brandBlue mt-1">-- CDD24</div>
+            <span class="text-[11px] text-muted-dyn">Base 24°C Threshold</span>
+          </div>
+        </div>
+
+        <!-- Historical Trendline Chart -->
+        <div class="exec-card p-6">
+          <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-4">
+            <div>
+              <h4 class="font-bold text-main text-base">Long-Term Daily Electricity Demand (5,061 Days: 2013 – 2026)</h4>
+              <p class="text-xs text-muted-dyn">Daily Target B Energy Demand (MU), 7-Day Moving Average, and 30-Day Structural Trendline</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <select id="hist-range-select" onchange="renderHistoricalChart()" class="exec-subtle text-main rounded-md px-2.5 py-1 text-xs font-semibold focus:outline-none focus:border-brandGreen">
+                <option value="all" selected>All 13.8 Years (2013–2026)</option>
+                <option value="postbreak">Post-Break Regime (2024–2026)</option>
+                <option value="365">Trailing 365 Days</option>
+                <option value="90">Trailing 90 Days</option>
+              </select>
+              <div class="flex items-center space-x-3 text-xs text-main">
+                <span class="flex items-center"><span class="w-3 h-1 bg-slate-400 mr-1"></span> Daily</span>
+                <span class="flex items-center"><span class="w-3 h-1 bg-brandGreen mr-1"></span> 7d MA</span>
+                <span class="flex items-center"><span class="w-3 h-1 bg-brandBlue mr-1"></span> 30d MA</span>
+              </div>
+            </div>
+          </div>
+          <div class="h-96 w-full relative">
+            <canvas id="historicalLongChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 4: WEATHER & DEMAND ANALYTICS -->
+      <!-- ========================================== -->
+      <section id="tab-weather-demand" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="exec-card p-5 border-l-4 border-l-brandBlue">
+            <h4 class="text-xs font-bold text-brandBlue uppercase tracking-wider mb-1.5">Cooling Degree Days (CDD24)</h4>
+            <div id="wx-cdd-r2" class="text-3xl font-extrabold text-main">R² = 0.402</div>
+            <p class="text-xs text-muted-dyn mt-1.5">Post-break Pearson r = +0.634. Captures the non-linear surge in air conditioning and industrial cooling above 24°C.</p>
+          </div>
+          <div class="exec-card p-5 border-l-4 border-l-brandGreen">
+            <h4 class="text-xs font-bold text-brandForest uppercase tracking-wider mb-1.5">4-Station Spatial Weighting</h4>
+            <div class="text-3xl font-extrabold text-main">4 Zones</div>
+            <p class="text-xs text-muted-dyn mt-1.5">Weighted by regional load: Ranchi (32%), Jamshedpur (28%), Dhanbad/Bokaro (22%), and North Jharkhand (18%).</p>
+          </div>
+          <div class="exec-card p-5 border-l-4 border-l-brandAmber">
+            <h4 class="text-xs font-bold text-brandAmber uppercase tracking-wider mb-1.5">Thermal Inertia &amp; Monsoon</h4>
+            <div class="text-3xl font-extrabold text-main">7-Day Lag</div>
+            <p class="text-xs text-muted-dyn mt-1.5">Multi-day heat accumulation keeps baseload elevated during heatwaves, while heavy monsoon rains dampen peak load.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="exec-card p-6">
+            <h4 class="font-bold text-main text-base mb-1">Temperature vs. Demand Non-Linear Curve (Post-Break Regime)</h4>
+            <p class="text-xs text-muted-dyn mb-4">Mean Temperature (°C) plotted against Daily Demand (MU/day) from Apr 2024 – Nov 2026</p>
+            <div class="h-80 w-full relative"><canvas id="weatherScatterChart"></canvas></div>
+          </div>
+          <div class="exec-card p-6">
+            <h4 class="font-bold text-main text-base mb-1">Monthly Demand Seasonality Profile (All 5,061 Days)</h4>
+            <p class="text-xs text-muted-dyn mb-4">Empirical average daily energy demand (MU/day) computed across all 12 calendar months</p>
+            <div class="h-80 w-full relative"><canvas id="seasonalityBarChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 5: MODEL PERFORMANCE -->
+      <!-- ========================================== -->
+      <section id="tab-model-performance" class="hidden space-y-6">
+        <div class="exec-card p-5 border-l-4 border-l-brandGreen">
+          <h4 class="text-sm font-bold text-main uppercase">Scientifically Separated Evaluation Framework</h4>
+          <p class="text-xs text-muted-dyn mt-1">Continuous demand regression metrics (WAPE, MAPE, RMSE, Bias) are strictly separated from discrete peak-day classification metrics (Recall, Precision, F1, PR-AUC) on chronological 365-day holdout tests.</p>
+        </div>
+
+        <!-- Horizon Winner Chart -->
+        <div class="exec-card p-6">
+          <h4 class="font-bold text-main text-base mb-1">WAPE Comparison Across Forecast Horizons (Out-of-Sample Holdout)</h4>
+          <p class="text-xs text-muted-dyn mb-4">Comparing Ridge Regression, Two-Stage Level &times; Shape, and Tree Ensembles from h=1 to h=365 days</p>
+          <div class="h-72 w-full relative"><canvas id="horizonCompChart"></canvas></div>
+        </div>
+
+        <!-- Continuous Regression Table -->
+        <div class="exec-card p-6">
+          <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
+            <div>
+              <h4 class="font-bold text-main text-base">Multi-Horizon Regression Benchmarks</h4>
+              <p class="text-xs text-muted-dyn">Strict chronological holdout evaluation (2025-11-10 to 2026-11-09) without lookahead leakage</p>
+            </div>
+            <select id="perf-horizon-filter" onchange="renderPerformanceTables()" class="exec-subtle text-main rounded-md px-3 py-1.5 text-xs font-semibold focus:outline-none focus:border-brandGreen">
+              <option value="winners" selected>Best Architecture per Horizon</option>
+              <option value="all">Show All 54 Evaluations</option>
+              <option value="1">Horizon: 1 Day</option>
+              <option value="7">Horizon: 7 Days</option>
+              <option value="14">Horizon: 14 Days</option>
+              <option value="30">Horizon: 30 Days</option>
+              <option value="90">Horizon: 90 Days</option>
+              <option value="365">Horizon: 365 Days</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-brandBorder text-muted-dyn uppercase exec-subtle">
+                  <th class="p-3">Horizon</th>
+                  <th class="p-3">Model</th>
+                  <th class="p-3">Architecture</th>
+                  <th class="p-3">WAPE (%)</th>
+                  <th class="p-3">MAPE (%)</th>
+                  <th class="p-3">RMSE (MU)</th>
+                  <th class="p-3">Bias (MU)</th>
+                </tr>
+              </thead>
+              <tbody id="regression-perf-tbody" class="divide-y divide-brandBorder"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Discrete Peak Classification Table -->
+        <div class="exec-card p-6">
+          <h4 class="font-bold text-main text-base mb-1">Peak-Day Alert Classification Benchmarks (Cost-Sensitive)</h4>
+          <p class="text-xs text-muted-dyn mb-4">Identifying days exceeding trailing 90-day P90 demand threshold (asymmetric missed-peak operational penalty)</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-brandBorder text-muted-dyn uppercase exec-subtle">
+                  <th class="p-3">Classifier</th>
+                  <th class="p-3">Optimal Threshold</th>
+                  <th class="p-3">Recall (%)</th>
+                  <th class="p-3">Precision (%)</th>
+                  <th class="p-3">F1-Score (%)</th>
+                  <th class="p-3">PR-AUC (%)</th>
+                  <th class="p-3">ROC-AUC (%)</th>
+                  <th class="p-3">Cost Score</th>
+                </tr>
+              </thead>
+              <tbody id="classification-perf-tbody" class="divide-y divide-brandBorder"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 6: PEAK DEMAND ALERTS -->
+      <!-- ========================================== -->
+      <section id="tab-peak-alerts" class="hidden space-y-6">
+        <div class="exec-card p-5 border-l-4 border-l-brandAmber flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+          <div>
+            <h4 class="text-sm font-bold text-main uppercase">Operational Peak Alert Dispatch Engine</h4>
+            <p class="text-xs text-muted-dyn mt-1">XGBoost classifier calibrated at optimal probability threshold <strong class="text-main">0.57</strong> across 365 holdout days to prevent unscheduled grid penalties.</p>
+          </div>
+          <span class="px-3 py-1 bg-brandGreen/15 text-brandForest border border-brandGreen/40 rounded-full text-xs font-bold self-start sm:self-auto">HOLDOUT VERIFIED: 43 / 50 PEAKS</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="exec-card p-4 border-t-2 border-t-brandGreen">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Peak Detection Recall</span>
+            <div class="text-2xl font-extrabold text-brandForest mt-1">86.0%</div>
+            <span class="text-[11px] text-muted-dyn">43 True Positives / 50 Peaks</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandBlue">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Alert Precision</span>
+            <div class="text-2xl font-extrabold text-brandBlue mt-1">74.1%</div>
+            <span class="text-[11px] text-muted-dyn">43 TP / 58 Triggered Alerts</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandCyan">
+            <span class="text-xs font-bold text-muted-dyn uppercase">PR-AUC / ROC-AUC</span>
+            <div class="text-2xl font-extrabold text-main mt-1">87.9% / 95.4%</div>
+            <span class="text-[11px] text-muted-dyn">XGBoost Classifier</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandTeal">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Operational Cost Score</span>
+            <div class="text-2xl font-extrabold text-brandTeal mt-1">43.0</div>
+            <span class="text-[11px] text-muted-dyn">Lowest Among All 4 Classifiers</span>
+          </div>
+        </div>
+
+        <div class="exec-card p-6">
+          <h4 class="font-bold text-main text-base mb-1">Holdout Monthly Peak Days vs. XGBoost Alert Triggers (Nov 2025 – Nov 2026)</h4>
+          <p class="text-xs text-muted-dyn mb-4">Verified out-of-sample classification timeline from peak_alert_predictions.csv (365 evaluation days)</p>
+          <div class="h-80 w-full relative"><canvas id="peakAlertTimelineChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 7: PEAK MW FORECAST -->
+      <!-- ========================================== -->
+      <section id="tab-peak-mw" class="hidden space-y-6">
+        <div class="exec-card p-5 border-l-4 border-l-brandBlue">
+          <h4 class="text-sm font-bold text-main uppercase">Physical Distinction: Instantaneous Capacity (MW) vs. Daily Energy (MU)</h4>
+          <p class="text-xs text-muted-dyn mt-1">Energy Met (MU/day) is the 24-hour energy volume integral. Peak Demand (MW) is the maximum instantaneous capacity draw registered, modeled independently to support spinning reserve commitment.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="exec-card p-4 border-t-2 border-t-brandGreen">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Best Peak MW Model</span>
+            <div class="text-2xl font-extrabold text-main mt-1">Ridge Regression</div>
+            <span class="text-[11px] text-muted-dyn">Regularized Lags &amp; Weather</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandBlue">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Peak MW WAPE</span>
+            <div class="text-2xl font-extrabold text-brandForest mt-1">3.06%</div>
+            <span class="text-[11px] text-brandForest font-semibold">Beats Tree Ensemble (5.60%)</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandCyan">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Mean Absolute Error</span>
+            <div class="text-2xl font-extrabold text-brandBlue mt-1">68.9 MW</div>
+            <span class="text-[11px] text-muted-dyn">RMSE: 91.1 MW (~2,250 MW Base)</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandTeal">
+            <span class="text-xs font-bold text-muted-dyn uppercase">Holdout Comparison</span>
+            <div class="text-2xl font-extrabold text-brandTeal mt-1">90 Days</div>
+            <span class="text-[11px] text-muted-dyn">Latest Out-of-Sample Window</span>
+          </div>
+        </div>
+
+        <div class="exec-card p-6">
+          <h4 class="font-bold text-main text-base mb-1">Instantaneous Peak Capacity: Actual vs. Ridge Forecast (MW)</h4>
+          <p class="text-xs text-muted-dyn mb-4">Trailing 90-day out-of-sample tracking of evening grid peak demand (MW)</p>
+          <div class="h-80 w-full relative"><canvas id="peakMwChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 8: LONG-TERM SCENARIOS -->
+      <!-- ========================================== -->
+      <section id="tab-scenarios" class="hidden space-y-6">
+        <div class="exec-card p-5 border-l-4 border-l-brandAmber">
+          <h4 class="text-sm font-bold text-main uppercase">Conditional Macroeconomic &amp; Climate Planning Scenarios (FY 2026–2028)</h4>
+          <p class="text-xs text-muted-dyn mt-1">Planning scenarios evaluate structural demand sensitivity under alternative growth and temperature trajectories. They are long-term procurement benchmarks, distinct from short-term operational forecasts.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="exec-card p-4 border-t-2 border-t-brandGreen">
+            <span class="text-xs text-brandForest uppercase font-bold">Low Growth Scenario</span>
+            <div id="scen-low-mu" class="text-2xl font-extrabold text-main mt-1">16,643 MU</div>
+            <span id="scen-low-mw" class="text-[11px] text-muted-dyn">Annual Peak: 2,646 MW</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandBlue">
+            <span class="text-xs text-brandBlue uppercase font-bold">Base Growth Scenario</span>
+            <div id="scen-base-mu" class="text-2xl font-extrabold text-main mt-1">17,249 MU</div>
+            <span id="scen-base-mw" class="text-[11px] text-muted-dyn">Annual Peak: 2,750 MW</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandAmber">
+            <span class="text-xs text-brandAmber uppercase font-bold">High Growth Scenario</span>
+            <div id="scen-high-mu" class="text-2xl font-extrabold text-main mt-1">17,676 MU</div>
+            <span id="scen-high-mw" class="text-[11px] text-muted-dyn">Annual Peak: 2,827 MW</span>
+          </div>
+          <div class="exec-card p-4 border-t-2 border-t-brandRed">
+            <span class="text-xs text-brandRed uppercase font-bold">Extreme Stress Scenario</span>
+            <div id="scen-ext-mu" class="text-2xl font-extrabold text-main mt-1">18,249 MU</div>
+            <span id="scen-ext-mw" class="text-[11px] text-muted-dyn">Annual Peak: 2,927 MW</span>
+          </div>
+        </div>
+
+        <div class="exec-card p-6">
+          <h4 class="font-bold text-main text-base mb-1">Quarterly Energy Demand Projections Across Scenario Fan</h4>
+          <p class="text-xs text-muted-dyn mb-4">Projected quarterly total energy demand (MU) from 2026 Q4 through 2027 Q4</p>
+          <div class="h-80 w-full relative"><canvas id="scenarioFanChart"></canvas></div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 9: DATA QUALITY & METHODOLOGY -->
+      <!-- ========================================== -->
+      <section id="tab-data-quality" class="hidden space-y-6">
+        <div class="exec-card p-6">
+          <h4 class="font-bold text-main text-base mb-4">End-to-End Analytics &amp; Governance Architecture</h4>
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-xs text-center">
+            <div class="exec-subtle p-3.5 rounded-md border-t-2 border-t-brandBlack">
+              <span class="text-brandBlue font-bold block">1. Raw Ingestion</span>
+              <p class="text-muted-dyn mt-1">6,280 NLDC PDFs, CEA monthly balances, ERA5 hourly reanalysis</p>
+            </div>
+            <div class="exec-subtle p-3.5 rounded-md border-t-2 border-t-brandBlue">
+              <span class="text-brandBlue font-bold block">2. Target Audit</span>
+              <p class="text-muted-dyn mt-1">Targets A, B, C; 2018 UI ledger negative shortages clamped</p>
+            </div>
+            <div class="exec-subtle p-3.5 rounded-md border-t-2 border-t-brandCyan">
+              <span class="text-brandBlue font-bold block">3. Anti-Leakage</span>
+              <p class="text-muted-dyn mt-1">64 features enforcing lag &ge; h, CDD24, Mar 2024 break flags</p>
+            </div>
+            <div class="exec-subtle p-3.5 rounded-md border-t-2 border-t-brandGreen">
+              <span class="text-brandForest font-bold block">4. Multi-Horizon ML</span>
+              <p class="text-muted-dyn mt-1">Ridge (h=1,3), Level &times; Shape (h=7–30), XGBoost Peak Alerts</p>
+            </div>
+            <div class="exec-subtle p-3.5 rounded-md border-t-2 border-t-brandTeal">
+              <span class="text-brandTeal font-bold block">5. Calibration</span>
+              <p class="text-muted-dyn mt-1">Monthly reconciliation (0.72% WAPE), ~80% Conformal PIs</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="exec-card p-6">
+            <h4 class="font-bold text-main text-base mb-3">Historical Target Quality Audit by Year</h4>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-brandBorder text-muted-dyn exec-subtle">
+                    <th class="p-2.5">Year</th>
+                    <th class="p-2.5">Days</th>
+                    <th class="p-2.5">Met Mean</th>
+                    <th class="p-2.5">Short Mean</th>
+                    <th class="p-2.5">Target C Days</th>
+                  </tr>
+                </thead>
+                <tbody id="target-audit-tbody" class="divide-y divide-brandBorder"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="exec-card p-6">
+            <h4 class="font-bold text-main text-base mb-3">Distribution Drift Monitoring Diagnostics</h4>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-brandBorder text-muted-dyn exec-subtle">
+                    <th class="p-2.5">Variable</th>
+                    <th class="p-2.5">Baseline Mean</th>
+                    <th class="p-2.5">Recent Mean</th>
+                    <th class="p-2.5">Shift (%)</th>
+                    <th class="p-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="drift-diag-tbody" class="divide-y divide-brandBorder"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- TAB 10: COMPLETE PROJECT REPORT -->
+      <!-- ========================================== -->
+      <section id="tab-research-report" class="hidden space-y-6">
+        <div class="exec-card p-6 flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-l-4 border-l-brandGreen">
+          <div>
+            <h3 class="text-lg font-bold text-main">Complete Internship Project Research Report</h3>
+            <p class="text-xs text-muted-dyn mt-1">Exportable in Markdown (.md), Microsoft Word (.docx), and Printable HTML/PDF formats</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="/download/report/docx" download class="px-4 py-2 bg-brandGreen hover:bg-brandForest text-white font-bold text-xs rounded-md transition flex items-center space-x-1.5 shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i><span>Download DOCX</span>
+            </a>
+            <a href="/download/report/html" target="_blank" class="px-4 py-2 exec-subtle hover:border-brandBlue text-main font-semibold text-xs rounded-md transition flex items-center space-x-1.5">
+              <i data-lucide="external-link" class="w-4 h-4 text-brandBlue"></i><span>Open Print / PDF View</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="exec-card p-8 text-main text-sm leading-relaxed max-h-[680px] overflow-y-auto" id="report-embedded-view">
+          <div class="text-center py-12 text-muted-dyn">
+            <i data-lucide="loader" class="w-8 h-8 animate-spin mx-auto mb-2 text-brandGreen"></i>
+            Loading Complete Project Research Report...
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    const tabs = [
+      'overview', 'live-forecast', 'historical-explorer', 'weather-demand',
+      'model-performance', 'peak-alerts', 'peak-mw', 'scenarios',
+      'data-quality', 'research-report'
+    ];
+
+    const tabTitles = {
+      'overview': 'EXECUTIVE OVERVIEW',
+      'live-forecast': 'LIVE ELECTRICITY DEMAND FORECAST',
+      'historical-explorer': 'HISTORICAL DEMAND EXPLORER',
+      'weather-demand': 'WEATHER & DEMAND ANALYTICS',
+      'model-performance': 'MODEL PERFORMANCE & BENCHMARKS',
+      'peak-alerts': 'PEAK DEMAND ALERT OPERATIONS',
+      'peak-mw': 'PEAK POWER CAPACITY FORECAST (MW)',
+      'scenarios': 'LONG-TERM SCENARIO PLANNING',
+      'data-quality': 'DATA QUALITY & GOVERNANCE',
+      'research-report': 'COMPLETE PROJECT RESEARCH REPORT'
+    };
+
+    // Global Chart Registry to prevent "Canvas is already in use" errors
+    const charts = {};
+    function destroyChart(id) {
+      if (charts[id]) {
+        charts[id].destroy();
+        delete charts[id];
+      }
+      const existing = typeof Chart !== 'undefined' && Chart.getChart ? Chart.getChart(id) : null;
+      if (existing) existing.destroy();
+    }
+
+    function isDark() {
+      return document.body.classList.contains('dark-boardroom');
+    }
+    function gridColor() {
+      return isDark() ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.22)';
+    }
+    function tickColor() {
+      return isDark() ? '#94A3B8' : '#475569';
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark-boardroom');
+      const dark = isDark();
+      document.getElementById('theme-label').innerText = dark ? 'Light Mode' : 'Dark Mode';
+      const iconEl = document.getElementById('theme-icon');
+      if (iconEl) {
+        iconEl.setAttribute('data-lucide', dark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+      // Re-render visible/all charts with updated gridline contrast
+      renderAllCharts();
+    }
+
+    function switchTab(tabId) {
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (el) el.classList.add('hidden');
+        if (btn) btn.classList.remove('nav-active');
+      });
+
+      const targetEl = document.getElementById(`tab-${tabId}`);
+      const targetBtn = document.getElementById(`nav-${tabId}`);
+      if (targetEl) targetEl.classList.remove('hidden');
+      if (targetBtn) targetBtn.classList.add('nav-active');
+
+      document.getElementById('top-title').innerText = tabTitles[tabId] || 'DASHBOARD';
+
+      // Ensure visible tab canvas is rendered and resized properly
+      setTimeout(() => {
+        if (tabId === 'overview') renderOverviewChart();
+        else if (tabId === 'live-forecast') renderLiveForecastChart();
+        else if (tabId === 'historical-explorer') {
+          renderHistoricalChart();
+          const picker = document.getElementById('hist-date-picker');
+          if (picker && picker.value) exploreDate(picker.value);
+        }
+        else if (tabId === 'weather-demand') renderWeatherCharts();
+        else if (tabId === 'model-performance') renderHorizonComparisonChart();
+        else if (tabId === 'peak-alerts') renderPeakAlertsChart();
+        else if (tabId === 'peak-mw') renderPeakMwChart();
+        else if (tabId === 'scenarios') renderScenarioChart();
+      }, 30);
+    }
+
+    // Data Cache
+    let kpiData = {}, forecastData = {}, histData = [], perfData = {}, pmwData = {}, scenData = {}, qualityData = {}, peakAlertsData = {};
+
+    async function fetchSafe(url, defaultVal) {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const clean = text.replace(/:\s*(NaN|nan|Infinity|-Infinity)/g, ': null');
+        return JSON.parse(clean);
+      } catch (e) {
+        console.warn(`Failed to fetch ${url}:`, e);
+        return defaultVal;
+      }
+    }
+
+    function renderAllCharts() {
+      try { renderOverviewChart(); } catch (e) { console.error('renderOverviewChart:', e); }
+      try { renderLiveForecastChart(); } catch (e) { console.error('renderLiveForecastChart:', e); }
+      try { renderHistoricalChart(); } catch (e) { console.error('renderHistoricalChart:', e); }
+      try { renderWeatherCharts(); } catch (e) { console.error('renderWeatherCharts:', e); }
+      try { renderHorizonComparisonChart(); } catch (e) { console.error('renderHorizonComparisonChart:', e); }
+      try { renderPeakAlertsChart(); } catch (e) { console.error('renderPeakAlertsChart:', e); }
+      try { renderPeakMwChart(); } catch (e) { console.error('renderPeakMwChart:', e); }
+      try { renderScenarioChart(); } catch (e) { console.error('renderScenarioChart:', e); }
+    }
+
+    async function initDashboard() {
+      if (window.lucide) lucide.createIcons();
+      try {
+        const [rKpi, rFc, rHist, rPerf, rPmw, rScen, rQual, rAlerts] = await Promise.all([
+          fetchSafe('/api/live_kpis', {}),
+          fetchSafe('/api/forecast_horizons', { chart_points: [] }),
+          fetchSafe('/api/historical_series', []),
+          fetchSafe('/api/model_performance', {}),
+          fetchSafe('/api/peak_mw', {}),
+          fetchSafe('/api/scenarios', {}),
+          fetchSafe('/api/data_quality', {}),
+          fetchSafe('/api/peak_alerts', {})
+        ]);
+
+        kpiData = rKpi; forecastData = rFc; histData = rHist; perfData = rPerf;
+        pmwData = rPmw; scenData = rScen; qualityData = rQual; peakAlertsData = rAlerts;
+
+        try { renderKPIs(); } catch (e) { console.error('renderKPIs:', e); }
+        try { updateForecastHorizon(1); } catch (e) { console.error('updateForecastHorizon:', e); }
+        try { exploreDate(document.getElementById('hist-date-picker')?.value || '2024-03-01'); } catch (e) { console.error('exploreDate:', e); }
+        try { renderPerformanceTables(); } catch (e) { console.error('renderPerformanceTables:', e); }
+        try { renderScenarioCards(); } catch (e) { console.error('renderScenarioCards:', e); }
+        try { renderQualityTables(); } catch (e) { console.error('renderQualityTables:', e); }
+        renderAllCharts();
+        try { loadEmbeddedReport(); } catch (e) { console.error('loadEmbeddedReport:', e); }
+      } catch (err) {
+        console.error("Dashboard initialization error:", err);
+      }
+    }
+
+    function renderKPIs() {
+      if (kpiData.latest_daily_energy_met_mu != null) {
+        document.getElementById('kpi-met-val').innerText = Number(kpiData.latest_daily_energy_met_mu).toFixed(1);
+      }
+      const fcPt = (forecastData.chart_points || []).find(p => p.h_days === 1);
+      if (fcPt && fcPt.forecast_demand_mu != null) {
+        document.getElementById('kpi-fc-val').innerText = Number(fcPt.forecast_demand_mu).toFixed(2);
+      }
+      if (kpiData.latest_peak_demand_mw != null) {
+        document.getElementById('kpi-peak-val').innerText = Math.round(kpiData.latest_peak_demand_mw).toLocaleString();
+      }
+      if (kpiData.day_ahead_best_wape_pct != null) {
+        document.getElementById('kpi-wape-val').innerText = `${Number(kpiData.day_ahead_best_wape_pct).toFixed(2)}%`;
+      }
+      if (kpiData.latest_observation_date) {
+        document.getElementById('kpi-nav-date').innerText = kpiData.latest_observation_date;
+      }
+      if (kpiData.grid_status_message) {
+        document.getElementById('kpi-banner-msg').innerText = kpiData.grid_status_message;
+      }
+    }
+
+    function renderOverviewChart() {
+      if (!forecastData.chart_points || !forecastData.chart_points.length || typeof Chart === 'undefined') return;
+      destroyChart('overviewChart');
+      const canvas = document.getElementById('overviewChart');
+      if (!canvas) return;
+      const pts = forecastData.chart_points.slice(-45);
+
+      charts['overviewChart'] = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: pts.map(p => p.date),
+          datasets: [
+            {
+              label: 'Actual Demand (MU)',
+              data: pts.map(p => p.actual_demand_mu),
+              borderColor: '#0076A8',
+              backgroundColor: 'rgba(0, 118, 168, 0.08)',
+              fill: true,
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 2.5
+            },
+            {
+              label: 'Forecast Demand (MU)',
+              data: pts.map(p => p.forecast_demand_mu),
+              borderColor: '#86BC25',
+              backgroundColor: 'rgba(134, 188, 37, 0.12)',
+              borderDash: [5, 4],
+              borderWidth: 3,
+              tension: 0.25,
+              pointRadius: 3.5,
+              pointBackgroundColor: '#26890D'
+            },
+            {
+              label: 'Expected Baseline (MU)',
+              data: pts.map(p => p.baseline_mu),
+              borderColor: '#ED8B00',
+              borderWidth: 1.5,
+              borderDash: [2, 2],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { grid: { color: gridColor() }, ticks: { color: tickColor(), maxTicksLimit: 12 } },
+            y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Energy (MU/day)', color: tickColor() } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function renderLiveForecastChart() {
+      if (!forecastData.chart_points || !forecastData.chart_points.length || typeof Chart === 'undefined') return;
+      destroyChart('liveForecastChart');
+      const canvas = document.getElementById('liveForecastChart');
+      if (!canvas) return;
+      const pts = forecastData.chart_points.slice(-30);
+
+      charts['liveForecastChart'] = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: pts.map(p => p.date),
+          datasets: [
+            {
+              label: 'Actual Demand (MU)',
+              data: pts.map(p => p.actual_demand_mu),
+              borderColor: '#0076A8',
+              borderWidth: 2.5,
+              pointRadius: 2.5,
+              tension: 0.2
+            },
+            {
+              label: 'P50 Forecast (MU)',
+              data: pts.map(p => p.forecast_demand_mu),
+              borderColor: '#26890D',
+              borderWidth: 3,
+              pointRadius: 4.5,
+              pointBackgroundColor: pts.map(p => {
+                if (!p.deviation_pct) return '#86BC25';
+                if (p.deviation_pct > 10) return '#DA291C';
+                if (p.deviation_pct > 5) return '#ED8B00';
+                return '#86BC25';
+              }),
+              tension: 0.2
+            },
+            {
+              label: 'P90 Upper Bound (Conformal)',
+              data: pts.map(p => p.p90_mu),
+              borderColor: 'rgba(0, 163, 224, 0.45)',
+              borderDash: [3, 3],
+              borderWidth: 1.5,
+              fill: '+1',
+              backgroundColor: 'rgba(0, 163, 224, 0.10)',
+              pointRadius: 0
+            },
+            {
+              label: 'P10 Lower Bound (Conformal)',
+              data: pts.map(p => p.p10_mu),
+              borderColor: 'rgba(0, 163, 224, 0.45)',
+              borderDash: [3, 3],
+              borderWidth: 1.5,
+              pointRadius: 0
+            },
+            {
+              label: 'Warning Threshold (+5%)',
+              data: pts.map(p => p.warning_threshold_mu),
+              borderColor: '#ED8B00',
+              borderWidth: 1.5,
+              borderDash: [5, 5],
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { grid: { color: gridColor() }, ticks: { color: tickColor() } },
+            y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Demand (MU/day)', color: tickColor() } }
+          },
+          plugins: { legend: { labels: { color: tickColor(), usePointStyle: true } } }
+        }
+      });
+    }
+
+    function updateForecastHorizon(h) {
+      const pts = (forecastData.chart_points || []).filter(p => p.forecast_demand_mu != null);
+      if (!pts.length) return;
+      const hNum = Number(h);
+      const match = pts.find(p => p.h_days === hNum) || pts.reduce((prev, curr) => Math.abs((curr.h_days || 1) - hNum) < Math.abs((prev.h_days || 1) - hNum) ? curr : prev);
+      if (match) {
+        document.getElementById('fc-demand-val').innerText = `${Number(match.forecast_demand_mu).toFixed(2)} MU`;
+        document.getElementById('fc-date-sub').innerText = `Target: ${match.date} (Horizon ${match.h_days}d)`;
+        document.getElementById('fc-baseline-val').innerText = `${Number(match.baseline_mu).toFixed(2)} MU`;
+        const dev = Number(match.deviation_pct || 0);
+        document.getElementById('fc-dev-val').innerText = `${dev > 0 ? '+' : ''}${dev.toFixed(2)}%`;
+        document.getElementById('fc-status-sub').innerText = `Status: ${(match.status || 'NORMAL').replace('_', ' ')}`;
+        document.getElementById('fc-range-val').innerText = `${Number(match.p10_mu).toFixed(2)} - ${Number(match.p90_mu).toFixed(2)} MU`;
+      }
+    }
+
+    function jumpToDate(dt) {
+      const picker = document.getElementById('hist-date-picker');
+      if (picker) picker.value = dt;
+      exploreDate(dt);
+    }
+
+    function exploreDate(dt) {
+      if (!dt || !histData || !histData.length) return;
+      let found = histData.find(d => d.d === dt);
+      let exact = true;
+      if (!found) {
+        exact = false;
+        const targetTime = new Date(dt).getTime();
+        let minDiff = Infinity;
+        for (let item of histData) {
+          const diff = Math.abs(new Date(item.d).getTime() - targetTime);
+          if (diff < minDiff) {
+            minDiff = diff;
+            found = item;
+          }
+        }
+      }
+      if (found) {
+        const badge = document.getElementById('h-date-matched');
+        if (badge) badge.innerText = exact ? `Showing: ${found.d}` : `Nearest Date: ${found.d}`;
+        document.getElementById('h-met').innerText = `${found.met != null ? found.met : (found.dem != null ? found.dem : '--')} MU`;
+        document.getElementById('h-short').innerText = `${found.short != null ? found.short : 0.0} MU`;
+        document.getElementById('h-mw').innerText = `${found.mw != null ? Math.round(found.mw).toLocaleString() : '--'} MW`;
+        document.getElementById('h-temp').innerText = `${found.t != null ? found.t : '--'} °C`;
+        document.getElementById('h-cdd').innerText = `${found.cdd != null ? found.cdd : '0.0'} CDD24`;
+      }
+    }
+
+    function renderHistoricalChart() {
+      if (!histData || !histData.length || typeof Chart === 'undefined') return;
+      destroyChart('historicalLongChart');
+      const canvas = document.getElementById('historicalLongChart');
+      if (!canvas) return;
+
+      const rangeMode = document.getElementById('hist-range-select')?.value || 'all';
+      let subset = histData;
+      if (rangeMode === 'postbreak') {
+        subset = histData.filter(d => d.d >= '2024-03-01');
+      } else if (rangeMode === '365') {
+        subset = histData.slice(-365);
+      } else if (rangeMode === '90') {
+        subset = histData.slice(-90);
+      } else if (histData.length > 1800) {
+        // Keep rendering crisp on full 13.8-year zoom by sampling every 3rd point visually, while full 5,061 stay searchable in picker
+        subset = histData.filter((_, i) => i % 3 === 0 || i === histData.length - 1);
+      }
+
+      charts['historicalLongChart'] = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: subset.map(d => d.d),
+          datasets: [
+            { label: 'Daily Demand (MU)', data: subset.map(d => d.dem), borderColor: 'rgba(100,116,139,0.45)', borderWidth: 1, pointRadius: 0 },
+            { label: '7-Day MA', data: subset.map(d => d.r7), borderColor: '#86BC25', borderWidth: 1.8, pointRadius: 0 },
+            { label: '30-Day MA', data: subset.map(d => d.r30), borderColor: '#0076A8', borderWidth: 2.2, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { grid: { color: gridColor() }, ticks: { color: tickColor(), maxTicksLimit: 14 } },
+            y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Demand (MU/day)', color: tickColor() } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function renderWeatherCharts() {
+      if (!histData || !histData.length || typeof Chart === 'undefined') return;
+
+      // 1. Scatter Plot on post-break regime (Apr 2024 - Nov 2026) so thermal curve is clear without trend distortion
+      destroyChart('weatherScatterChart');
+      const canvas1 = document.getElementById('weatherScatterChart');
+      if (canvas1) {
+        const postBreak = histData.filter(d => d.d >= '2024-04-01' && d.t != null && d.dem != null);
+        const pts = postBreak.map(d => ({ x: d.t, y: d.dem }));
+        charts['weatherScatterChart'] = new Chart(canvas1.getContext('2d'), {
+          type: 'scatter',
+          data: {
+            datasets: [{
+              label: 'Daily Demand vs Mean Temp',
+              data: pts,
+              backgroundColor: 'rgba(0, 118, 168, 0.55)',
+              borderColor: '#0076A8',
+              pointRadius: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { color: gridColor() }, title: { display: true, text: 'Mean Temperature (°C)', color: tickColor() }, ticks: { color: tickColor() } },
+              y: { grid: { color: gridColor() }, title: { display: true, text: 'Electricity Demand (MU/day)', color: tickColor() }, ticks: { color: tickColor() } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      // 2. Empirical Monthly Seasonality Profile directly computed from all 5,061 days
+      destroyChart('seasonalityBarChart');
+      const canvas2 = document.getElementById('seasonalityBarChart');
+      if (canvas2) {
+        const sums = Array(12).fill(0);
+        const counts = Array(12).fill(0);
+        for (const item of histData) {
+          if (item.d && item.dem != null) {
+            const mIdx = parseInt(item.d.slice(5, 7), 10) - 1;
+            if (mIdx >= 0 && mIdx < 12) {
+              sums[mIdx] += item.dem;
+              counts[mIdx] += 1;
+            }
+          }
+        }
+        const avgs = sums.map((s, i) => counts[i] ? +(s / counts[i]).toFixed(2) : 0);
+        charts['seasonalityBarChart'] = new Chart(canvas2.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+              label: 'Average Daily Demand (MU)',
+              data: avgs,
+              backgroundColor: avgs.map(v => v >= 33 ? '#0076A8' : '#86BC25'),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tickColor() } },
+              y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Mean Daily Demand (MU)', color: tickColor() } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    function renderHorizonComparisonChart() {
+      if (!perfData.regression_horizons || typeof Chart === 'undefined') return;
+      destroyChart('horizonCompChart');
+      const canvas = document.getElementById('horizonCompChart');
+      if (!canvas) return;
+
+      const horizons = [1, 3, 7, 14, 30, 90, 180, 365];
+      const getWape = (h, modelName) => {
+        const row = perfData.regression_horizons.find(r => r.horizon === h && r.model === modelName);
+        return row ? row.wape : null;
+      };
+
+      charts['horizonCompChart'] = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: horizons.map(h => `${h}d`),
+          datasets: [
+            { label: 'Ridge Regression', data: horizons.map(h => getWape(h, 'ridge')), backgroundColor: '#0076A8', borderRadius: 3 },
+            { label: 'Level × Shape (2-Stage)', data: horizons.map(h => getWape(h, 'level_x_shape')), backgroundColor: '#86BC25', borderRadius: 3 },
+            { label: 'Single-Stage Ensemble', data: horizons.map(h => getWape(h, 'ensemble_mean')), backgroundColor: '#94A3B8', borderRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor() }, title: { display: true, text: 'Forecast Horizon (Days)', color: tickColor() } },
+            y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Holdout WAPE (%) — Lower is Better', color: tickColor() } }
+          },
+          plugins: { legend: { labels: { color: tickColor(), usePointStyle: true } } }
+        }
+      });
+    }
+
+    function renderPerformanceTables() {
+      const regBody = document.getElementById('regression-perf-tbody');
+      if (regBody && perfData.regression_horizons) {
+        const filterVal = document.getElementById('perf-horizon-filter')?.value || 'winners';
+        let rows = perfData.regression_horizons;
+        if (filterVal === 'winners') {
+          const horizons = [...new Set(rows.map(r => r.horizon))];
+          rows = horizons.map(h => {
+            const sub = rows.filter(r => r.horizon === h);
+            return sub.reduce((best, cur) => cur.wape < best.wape ? cur : best, sub[0]);
+          });
+        } else if (filterVal !== 'all') {
+          rows = rows.filter(r => String(r.horizon) === filterVal);
+        }
+
+        regBody.innerHTML = rows.map(r => `
+          <tr class="hover:bg-brandGreen/5 transition">
+            <td class="p-3 font-bold text-main">${r.horizon}d</td>
+            <td class="p-3 font-mono font-semibold text-brandBlue">${r.model}</td>
+            <td class="p-3 text-muted-dyn">${r.architecture}</td>
+            <td class="p-3 font-bold text-brandForest">${Number(r.wape).toFixed(3)}%</td>
+            <td class="p-3 text-main">${Number(r.mape).toFixed(3)}%</td>
+            <td class="p-3 text-main">${Number(r.rmse).toFixed(3)}</td>
+            <td class="p-3 font-mono ${Math.abs(r.bias) < 0.5 ? 'text-brandForest' : 'text-brandAmber'}">${r.bias > 0 ? '+' : ''}${Number(r.bias).toFixed(3)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const clfBody = document.getElementById('classification-perf-tbody');
+      if (clfBody && perfData.classification_peak_alerts) {
+        clfBody.innerHTML = perfData.classification_peak_alerts.map(r => `
+          <tr class="hover:bg-brandGreen/5 transition">
+            <td class="p-3 font-bold text-main">${r.classifier}</td>
+            <td class="p-3 font-mono text-brandBlue">${Number(r.optimal_threshold).toFixed(2)}</td>
+            <td class="p-3 font-bold text-brandForest">${Number(r.recall).toFixed(1)}%</td>
+            <td class="p-3 font-bold text-brandBlue">${Number(r.precision).toFixed(1)}%</td>
+            <td class="p-3 text-main">${Number(r.f1_score).toFixed(2)}%</td>
+            <td class="p-3 text-brandTeal font-semibold">${Number(r.pr_auc).toFixed(2)}%</td>
+            <td class="p-3 text-main">${Number(r.roc_auc).toFixed(2)}%</td>
+            <td class="p-3 font-bold text-main">${r.operational_cost}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderPeakAlertsChart() {
+      if (typeof Chart === 'undefined') return;
+      destroyChart('peakAlertTimelineChart');
+      const canvas = document.getElementById('peakAlertTimelineChart');
+      if (!canvas) return;
+
+      const monthly = peakAlertsData.monthly_summary || [];
+      charts['peakAlertTimelineChart'] = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: monthly.map(m => m.ym),
+          datasets: [
+            { label: 'Actual Peak Days (> P90)', data: monthly.map(m => m.actual_peaks), backgroundColor: '#ED8B00', borderRadius: 3 },
+            { label: 'XGBoost Triggered Alerts (thr=0.57)', data: monthly.map(m => m.xgb_alerts), backgroundColor: '#0076A8', borderRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor() } },
+            y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Number of Days', color: tickColor() } }
+          },
+          plugins: { legend: { labels: { color: tickColor(), usePointStyle: true } } }
+        }
+      });
+    }
+
+    function renderPeakMwChart() {
+      if (!pmwData.recent_predictions || typeof Chart === 'undefined') return;
+      destroyChart('peakMwChart');
+      const canvas = document.getElementById('peakMwChart');
+      if (!canvas) return;
+      const pts = pmwData.recent_predictions;
+
+      charts['peakMwChart'] = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: pts.map(p => p.date),
+          datasets: [
+            { label: 'Actual Peak MW', data: pts.map(p => p.actual_peak_mw), borderColor: '#0076A8', backgroundColor: 'rgba(0,118,168,0.08)', fill: true, borderWidth: 2.2, pointRadius: 2 },
+            { label: 'Predicted Peak MW (Ridge)', data: pts.map(p => p.pred_ridge), borderColor: '#86BC25', borderDash: [5, 4], borderWidth: 2.5, pointRadius: 2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { grid: { color: gridColor() }, ticks: { color: tickColor(), maxTicksLimit: 12 } },
+            y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Instantaneous Peak Capacity (MW)', color: tickColor() } }
+          },
+          plugins: { legend: { labels: { color: tickColor(), usePointStyle: true } } }
+        }
+      });
+    }
+
+    function renderScenarioCards() {
+      if (scenData.annual_totals && scenData.annual_peak_mw) {
+        const fmt = n => Math.round(n).toLocaleString();
+        document.getElementById('scen-low-mu').innerText = `${fmt(scenData.annual_totals.low)} MU`;
+        document.getElementById('scen-low-mw').innerText = `Annual Peak: ${fmt(scenData.annual_peak_mw.low)} MW`;
+        document.getElementById('scen-base-mu').innerText = `${fmt(scenData.annual_totals.base)} MU`;
+        document.getElementById('scen-base-mw').innerText = `Annual Peak: ${fmt(scenData.annual_peak_mw.base)} MW`;
+        document.getElementById('scen-high-mu').innerText = `${fmt(scenData.annual_totals.high)} MU`;
+        document.getElementById('scen-high-mw').innerText = `Annual Peak: ${fmt(scenData.annual_peak_mw.high)} MW`;
+        document.getElementById('scen-ext-mu').innerText = `${fmt(scenData.annual_totals.extreme)} MU`;
+        document.getElementById('scen-ext-mw').innerText = `Annual Peak: ${fmt(scenData.annual_peak_mw.extreme)} MW`;
+      }
+    }
+
+    function renderScenarioChart() {
+      if (!scenData.quarterly_summary || typeof Chart === 'undefined') return;
+      destroyChart('scenarioFanChart');
+      const canvas = document.getElementById('scenarioFanChart');
+      if (!canvas) return;
+      const q = scenData.quarterly_summary;
+
+      charts['scenarioFanChart'] = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: q.map(r => r.quarter),
+          datasets: [
+            { label: 'Low Growth', data: q.map(r => r.demand_mu_Low_Growth), backgroundColor: '#86BC25', borderRadius: 3 },
+            { label: 'Base Growth', data: q.map(r => r.demand_mu_Base_Growth), backgroundColor: '#0076A8', borderRadius: 3 },
+            { label: 'High Growth', data: q.map(r => r.demand_mu_High_Growth), backgroundColor: '#ED8B00', borderRadius: 3 },
+            { label: 'Extreme Stress', data: q.map(r => r.demand_mu_Extreme_Stress), backgroundColor: '#DA291C', borderRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor() } },
+            y: { grid: { color: gridColor() }, ticks: { color: tickColor() }, title: { display: true, text: 'Quarterly Demand (MU)', color: tickColor() } }
+          },
+          plugins: { legend: { labels: { color: tickColor(), usePointStyle: true } } }
+        }
+      });
+    }
+
+    function renderQualityTables() {
+      const tBody = document.getElementById('target-audit-tbody');
+      if (tBody && qualityData.yearly_quality_audit) {
+        tBody.innerHTML = qualityData.yearly_quality_audit.map(r => `
+          <tr class="hover:bg-brandGreen/5 transition">
+            <td class="p-2.5 font-bold text-main">${r.year}</td>
+            <td class="p-2.5 text-main">${r.total_calendar_days}</td>
+            <td class="p-2.5 text-brandBlue font-semibold">${r.target_a_mean != null ? Number(r.target_a_mean).toFixed(1) : '--'}</td>
+            <td class="p-2.5 text-brandForest font-semibold">${r.mean_shortage_when_occurs != null ? Number(r.mean_shortage_when_occurs).toFixed(2) : '0.00'}</td>
+            <td class="p-2.5 text-muted-dyn">${r.target_c_count}</td>
+          </tr>
+        `).join('');
+      }
+
+      const dBody = document.getElementById('drift-diag-tbody');
+      if (dBody && qualityData.distribution_drift) {
+        dBody.innerHTML = qualityData.distribution_drift.map(r => `
+          <tr class="hover:bg-brandGreen/5 transition">
+            <td class="p-2.5 font-bold text-main font-mono">${r.variable}</td>
+            <td class="p-2.5 text-main">${r.baseline_mean}</td>
+            <td class="p-2.5 text-main">${r.recent_mean}</td>
+            <td class="p-2.5 font-semibold text-brandBlue">${r.pct_shift > 0 ? '+' : ''}${r.pct_shift}%</td>
+            <td class="p-2.5 font-bold ${r.status === 'STABLE' ? 'text-brandForest' : 'text-brandAmber'}">${r.status}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    async function loadEmbeddedReport() {
+      try {
+        const res = await fetch('/download/report/markdown');
+        if (!res.ok) throw new Error('Report fetch failed');
+        const raw = await res.text();
+        const escaped = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        let formatted = escaped
+          .replace(/^# (.*$)/gim, '<h1 class="text-2xl font-bold text-brandBlue border-b border-brandBorder pb-2 mt-6 mb-3">$1</h1>')
+          .replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold text-main border-b border-brandBorder pb-1 mt-5 mb-2">$1</h2>')
+          .replace(/^### (.*$)/gim, '<h3 class="text-lg font-semibold text-brandForest mt-4 mb-1">$1</h3>')
+          .replace(/^\- (.*$)/gim, '<li class="ml-5 list-disc text-main my-0.5">$1</li>')
+          .replace(/\n\n/gim, '</p><p class="my-2 leading-relaxed">');
+        document.getElementById('report-embedded-view').innerHTML = `<div class="max-w-none">${formatted}</div>`;
+      } catch (e) {
+        document.getElementById('report-embedded-view').innerHTML = "<p class='text-brandAmber'>Preview unavailable offline. Please use the Export DOCX or Open Print / PDF View buttons above.</p>";
+      }
+    }
+
+    function downloadForecastCSV() {
+      window.location.href = "/api/forecast_horizons";
+    }
+
+    window.addEventListener('DOMContentLoaded', initDashboard);
+  </script>
+</body>
+</html>
